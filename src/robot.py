@@ -1,4 +1,5 @@
 from src.gesture_recognition import pinca
+from src.arduino import ArduinoController
 
 
 class Robot:
@@ -8,7 +9,8 @@ class Robot:
         self.camera = camera
         self.detector = detector
         self.servos = servos
-        self.arduino = arduino
+        self.arduino = arduino or ArduinoController()
+        self.arduino.conectar()
 
     def atualizar(self):
         """Processa um frame e retorna frame, landmarks e angulos."""
@@ -22,8 +24,7 @@ class Robot:
 
         angulos = self.servos.calcular_angulos(landmarks, pinca(landmarks))
         if self.arduino is not None:
-            for angulo in angulos.values():
-                self.arduino.enviar(angulo)
+            self.arduino.enviar(angulos)
 
         return frame, landmarks, angulos
 
