@@ -1,13 +1,8 @@
 import serial
 
-angulos = {
-    "base": 90,
-    "ombro": 80,
-    "cotovelo": 45,
-    "garra": 30
-}
 
 class ArduinoController:
+    """Envia os angulos do braco para o Arduino pela porta serial."""
 
     def __init__(self, porta="COM3", baudrate=115200):
         self.porta = porta
@@ -15,36 +10,21 @@ class ArduinoController:
         self.serial = None
 
     def conectar(self):
-        try:
-            self.serial = serial.Serial(
-                self.porta,
-                self.baudrate,
-                timeout=1
-            )
-
-            print(f"[OK] Arduino conectado em {self.porta}")
-
-        except Exception as erro:
-            print(f"[ERRO] {erro}")
+        self.serial = serial.Serial(self.porta, self.baudrate, timeout=1)
 
     def enviar(self, angulos):
+        """Envia: base,ombro,cotovelo,garra\\n"""
+        if self.serial is None or not self.serial.is_open:
+            raise ConnectionError("Arduino nao esta conectado.")
 
         mensagem = (
-            f"{angulos['base']},"
-            f"{angulos['ombro']},"
-            f"{angulos['cotovelo']},"
-            f"{angulos['garra']}\n"
+            f"{int(angulos['base'])},"
+            f"{int(angulos['ombro'])},"
+            f"{int(angulos['cotovelo'])},"
+            f"{int(angulos['garra'])}\n"
         )
-
-        if self.serial:
-            self.serial.write(mensagem.encode())
-
-        print("[SERIAL]", mensagem)
+        self.serial.write(mensagem.encode("ascii"))
 
     def fechar(self):
-
-        if self.serial:
-
+        if self.serial is not None and self.serial.is_open:
             self.serial.close()
-
-            print("[OK] Porta serial fechada.")

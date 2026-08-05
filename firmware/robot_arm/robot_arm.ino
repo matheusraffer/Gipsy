@@ -12,12 +12,12 @@ const byte PINO_GARRA = 9;
 // Ajuste estes limites para proteger a estrutura mecanica do seu braco.
 const int MIN_BASE = 10;
 const int MAX_BASE = 170;
-const int MIN_OMBRO = 15;
-const int MAX_OMBRO = 165;
-const int MIN_COTOVELO = 10;
-const int MAX_COTOVELO = 170;
-const int MIN_GARRA = 10;
-const int MAX_GARRA = 100;
+const int MIN_OMBRO = 105;
+const int MAX_OMBRO = 180;
+const int MIN_COTOVELO = 60;
+const int MAX_COTOVELO = 180;
+const int MIN_GARRA = 0;
+const int MAX_GARRA = 40;
 
 const unsigned long INTERVALO_MOVIMENTO_MS = 20;
 const byte PASSO_GRAUS = 1;
