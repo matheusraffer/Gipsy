@@ -1,10 +1,5 @@
 from src.utils import distancia_2d, limitar, suavizar
 
-
-# Estes limites devem acompanhar MIN_OMBRO e MAX_OMBRO do sketch Arduino.
-MIN_OMBRO = 15
-MAX_OMBRO = 165
-
 # Tamanho aparente normalizado da palma. Ajuste estes valores no ambiente real:
 # menor = mao mais distante da camera; maior = mao mais proxima da camera.
 TAMANHO_PALMA_LONGE = 0.16
@@ -12,7 +7,7 @@ TAMANHO_PALMA_PERTO = 0.36
 
 
 class ServoController:
-    """Converte landmarks e gestos em angulos, sem acessar hardware."""
+    """Converte landmarks e gestos em comandos normalizados de 0 a 180."""
 
     def __init__(self, fator_suavizacao=0.1):
         self.fator_suavizacao = fator_suavizacao
@@ -51,14 +46,13 @@ class ServoController:
 
     def calcular_ombro(self, landmarks):
         proximidade = self.estimar_proximidade(landmarks)
-        alvo = MIN_OMBRO + proximidade * (MAX_OMBRO - MIN_OMBRO)
-        alvo = limitar(alvo, MIN_OMBRO, MAX_OMBRO)
+        alvo = proximidade * 180
         self._ombro_suave = suavizar(
             self._ombro_suave,
             alvo,
             self.fator_suavizacao,
         )
-        return round(limitar(self._ombro_suave, MIN_OMBRO, MAX_OMBRO))
+        return round(limitar(self._ombro_suave))
 
     @staticmethod
     def calcular_cotovelo(landmarks):
@@ -67,7 +61,7 @@ class ServoController:
 
     @staticmethod
     def calcular_garra(pinca_ativa):
-        return 0 if pinca_ativa else 90
+        return 0 if pinca_ativa else 180
 
     def calcular_angulos(self, landmarks, pinca_ativa):
         return {
