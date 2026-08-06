@@ -1,6 +1,14 @@
-import math
+from src.utils import distancia_2d, limitar, suavizar
 
-from src.utils import limitar, suavizar
+
+# Estes limites devem acompanhar MIN_OMBRO e MAX_OMBRO do sketch Arduino.
+MIN_OMBRO = 15
+MAX_OMBRO = 165
+
+# Tamanho aparente normalizado da palma. Ajuste estes valores no ambiente real:
+# menor = mao mais distante da camera; maior = mao mais proxima da camera.
+TAMANHO_PALMA_LONGE = 0.16
+TAMANHO_PALMA_PERTO = 0.36
 
 
 class ServoController:
@@ -9,6 +17,7 @@ class ServoController:
     def __init__(self, fator_suavizacao=0.1):
         self.fator_suavizacao = fator_suavizacao
         self._base_suave = 90
+        self._ombro_suave = 90
 
     def calcular_base(self, landmarks):
         alvo = limitar(landmarks[0].x * 180)
@@ -16,22 +25,45 @@ class ServoController:
         return round(self._base_suave)
 
     @staticmethod
-    def calcular_ombro(landmarks):
-        return round(limitar(landmarks[0].y * 180))
+    def estimar_proximidade(landmarks):
+        """Estima a proximidade pela escala aparente e rigida da palma.
+
+        A medida usa comprimento e largura da palma, que permanecem estaveis
+        durante os gestos. Como o tamanho projetado varia aproximadamente com
+        1/distancia, a normalizacao e feita no inverso do tamanho aparente.
+        Retorna 0 para a mao distante e 1 para a mao proxima.
+        """
+        comprimento_palma = distancia_2d(landmarks[0], landmarks[9])
+        largura_palma = distancia_2d(landmarks[5], landmarks[17])
+        tamanho_aparente = (comprimento_palma + largura_palma) / 2
+
+        if tamanho_aparente <= 0:
+            return 0.0
+
+        distancia_relativa = 1 / tamanho_aparente
+        distancia_longe = 1 / TAMANHO_PALMA_LONGE
+        distancia_perto = 1 / TAMANHO_PALMA_PERTO
+        proximidade = (
+            (distancia_relativa - distancia_longe)
+            / (distancia_perto - distancia_longe)
+        )
+        return limitar(proximidade, 0.0, 1.0)
+
+    def calcular_ombro(self, landmarks):
+        proximidade = self.estimar_proximidade(landmarks)
+        alvo = MIN_OMBRO + proximidade * (MAX_OMBRO - MIN_OMBRO)
+        alvo = limitar(alvo, MIN_OMBRO, MAX_OMBRO)
+        self._ombro_suave = suavizar(
+            self._ombro_suave,
+            alvo,
+            self.fator_suavizacao,
+        )
+        return round(limitar(self._ombro_suave, MIN_OMBRO, MAX_OMBRO))
 
     @staticmethod
     def calcular_cotovelo(landmarks):
-        # A curvatura do dedo medio (0-9-12) controla o cotovelo.
-        pulso, base_dedo, ponta_dedo = landmarks[0], landmarks[9], landmarks[12]
-        vetor_a = (pulso.x - base_dedo.x, pulso.y - base_dedo.y)
-        vetor_b = (ponta_dedo.x - base_dedo.x, ponta_dedo.y - base_dedo.y)
-        produto = vetor_a[0] * vetor_b[0] + vetor_a[1] * vetor_b[1]
-        tamanho_a = (vetor_a[0] ** 2 + vetor_a[1] ** 2) ** 0.5
-        tamanho_b = (vetor_b[0] ** 2 + vetor_b[1] ** 2) ** 0.5
-        if not tamanho_a or not tamanho_b:
-            return 90
-        cosseno = max(-1, min(1, produto / (tamanho_a * tamanho_b)))
-        return round(limitar(180 - math.degrees(math.acos(cosseno))))
+        # Mantem o antigo controle do ombro: posicao vertical do pulso.
+        return round(limitar(landmarks[0].y * 180))
 
     @staticmethod
     def calcular_garra(pinca_ativa):
