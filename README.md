@@ -125,9 +125,10 @@ GIPSY/
 ├── arduino.py
 ├── main.py
 │
-├── arduino/
-│   └── robot_arm.ino
-│
+├── firmware/
+│   └── robot_arm/
+│       └── robot_arm.ino
+|
 └── README.md
 ```
 
