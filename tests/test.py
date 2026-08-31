@@ -26,10 +26,10 @@ def main():
 
             if landmarks is not None:
                 desenhar_mao(frame, landmarks)
-                desenhar_texto(frame, f"Base: {angulos['base']} comando", (20, 40))
-                desenhar_texto(frame, f"Ombro: {angulos['ombro']} comando", (20, 70))
-                desenhar_texto(frame, f"Cotovelo: {angulos['cotovelo']} comando", (20, 100))
-                estado_garra = "Fechada" if angulos["garra"] == 0 else "Aberta"
+                desenhar_texto(frame, f"Base: {angulos['base']} graus", (20, 40))
+                desenhar_texto(frame, f"Ombro: {angulos['ombro']} graus", (20, 70))
+                desenhar_texto(frame, f"Cotovelo: {angulos['cotovelo']} graus", (20, 100))
+                estado_garra = "Fechada" if angulos["garra"] == 180 else "Aberta"
                 desenhar_texto(frame, f"Garra: {estado_garra}", (20, 130))
 
             cv2.imshow("Camera", frame)

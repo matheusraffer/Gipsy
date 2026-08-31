@@ -9,22 +9,15 @@ const byte PINO_OMBRO = 5;
 const byte PINO_COTOVELO = 6;
 const byte PINO_GARRA = 9;
 
-// === CONFIGURACAO DOS ANGULOS FISICOS ===
-//
-// Esta e a unica parte do projeto que define o curso de cada servo.
-// Informe aqui o menor e o maior angulo fisico seguro para a sua montagem.
-// Exemplos: uma garra que vai de 0 a 40 usa 0 e 40; um servo que vai de
-// 100 a 180 usa 100 e 180. O programa no computador sempre envia comandos
-// normalizados de 0 a 180, que sao convertidos automaticamente para estes
-// limites antes de chegar ao servo.
+// Ajuste estes limites para proteger a estrutura mecanica do seu braco.
 const int MIN_BASE = 10;
 const int MAX_BASE = 170;
-const int MIN_OMBRO = 105;
+const int MIN_OMBRO = 0;
 const int MAX_OMBRO = 180;
 const int MIN_COTOVELO = 60;
 const int MAX_COTOVELO = 180;
 const int MIN_GARRA = 0;
-const int MAX_GARRA = 40;
+const int MAX_GARRA = 180;
 
 const unsigned long INTERVALO_MOVIMENTO_MS = 20;
 const byte PASSO_GRAUS = 1;
@@ -39,10 +32,10 @@ struct ControleServo {
   int alvo;
 };
 
-ControleServo base = {Servo(), PINO_BASE, MIN_BASE, MAX_BASE, 0, 0};
-ControleServo ombro = {Servo(), PINO_OMBRO, MIN_OMBRO, MAX_OMBRO, 0, 0};
-ControleServo cotovelo = {Servo(), PINO_COTOVELO, MIN_COTOVELO, MAX_COTOVELO, 0, 0};
-ControleServo garra = {Servo(), PINO_GARRA, MIN_GARRA, MAX_GARRA, 0, 0};
+ControleServo base = {Servo(), PINO_BASE, MIN_BASE, MAX_BASE, 90, 90};
+ControleServo ombro = {Servo(), PINO_OMBRO, MIN_OMBRO, MAX_OMBRO, 90, 90};
+ControleServo cotovelo = {Servo(), PINO_COTOVELO, MIN_COTOVELO, MAX_COTOVELO, 90, 90};
+ControleServo garra = {Servo(), PINO_GARRA, MIN_GARRA, MAX_GARRA, 90, 90};
 
 char bufferSerial[TAMANHO_BUFFER];
 byte tamanhoMensagem = 0;
@@ -50,20 +43,13 @@ unsigned long ultimoMovimento = 0;
 
 void configurarServo(ControleServo &controle) {
   controle.servo.attach(controle.pino);
-  controle.atual = (controle.minimo + controle.maximo) / 2;
+  controle.atual = constrain(controle.atual, controle.minimo, controle.maximo);
   controle.alvo = controle.atual;
   controle.servo.write(controle.atual);
 }
 
-void definirAlvo(ControleServo &controle, int comandoNormalizado) {
-  comandoNormalizado = constrain(comandoNormalizado, 0, 180);
-  controle.alvo = map(
-    comandoNormalizado,
-    0,
-    180,
-    controle.minimo,
-    controle.maximo
-  );
+void definirAlvo(ControleServo &controle, int angulo) {
+  controle.alvo = constrain(angulo, controle.minimo, controle.maximo);
 }
 
 void moverSuavemente(ControleServo &controle) {
@@ -99,9 +85,7 @@ bool processarComando(char *comando) {
     parte = strtok(NULL, ",");
   }
 
-  // A mensagem precisa ter exatamente: base,ombro,cotovelo,garra.
-  // Cada valor e um comando normalizado de 0 a 180; os limites fisicos
-  // configurados no inicio desta sketch sao aplicados em definirAlvo().
+  // A mensagem precisa ter exatamente: base,ombro,cotovelo,garra
   if (indice != 4 || parte != NULL) {
     return false;
   }

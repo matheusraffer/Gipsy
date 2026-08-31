@@ -1,3 +1,4 @@
+from src.arduino import ArduinoController
 from src.gesture_recognition import pinca
 
 
@@ -8,9 +9,14 @@ class Robot:
         self.camera = camera
         self.detector = detector
         self.servos = servos
-        self.arduino = arduino
-        if self.arduino is not None:
+        self.arduino = arduino or ArduinoController()
+        try:
             self.arduino.conectar()
+        except ConnectionError as erro:
+            # A deteccao continua ativa, mas nenhum comando e enviado enquanto
+            # a porta estiver sendo usada por outro programa.
+            print(f"AVISO: {erro}")
+            self.arduino = None
 
     def atualizar(self):
         """Processa um frame e retorna frame, landmarks e angulos."""

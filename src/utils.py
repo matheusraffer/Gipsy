@@ -13,10 +13,6 @@ def distancia_2d(ponto_a, ponto_b):
     return math.hypot(ponto_a.x - ponto_b.x, ponto_a.y - ponto_b.y)
 
 
-def limitar(valor, minimo=0, maximo=180):
-    return max(minimo, min(maximo, valor))
-
-
 def suavizar(valor_anterior, valor_atual, fator=0.1):
     return valor_anterior * (1 - fator) + valor_atual * fator
 

@@ -11,7 +11,7 @@ class Camera:
 
     def capturar_frame(self):
         sucesso, frame = self._camera.read()
-        return frame if sucesso else None
+        return cv2.flip(frame, 1) if sucesso else None
 
     def fechar(self):
         self._camera.release()
