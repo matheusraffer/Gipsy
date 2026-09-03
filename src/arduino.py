@@ -4,7 +4,7 @@ import serial
 class ArduinoController:
     """Envia os angulos do braco para o Arduino pela porta serial."""
 
-    def __init__(self, porta="COM20", baudrate=115200):
+    def __init__(self, porta="COM8", baudrate=115200):
         self.porta = porta
         self.baudrate = baudrate
         self.serial = None
